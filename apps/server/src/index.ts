@@ -3,6 +3,7 @@ import { WebSocketServer } from "ws";
 import { createServer } from "node:http";
 
 const app = express();
+const port = process.env.PORT || 4000;
 const server = createServer(app);
 const wss = new WebSocketServer({ server, path: "/ws" });
 
@@ -21,6 +22,6 @@ wss.on("connection", (socket) => {
 })
 
 
-server.listen(4000, () =>{
-    console.log("Server is running on port 4000")
+server.listen(port, () =>{
+    console.log(`Server is running on port ${port}`)
 })
