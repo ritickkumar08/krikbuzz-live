@@ -1,0 +1,23 @@
+# Render reads this file to create the server, so the setup lives in git.
+services:
+  - type: web
+    name: krikbuzz-server
+    runtime: node
+    plan: free
+    region: singapore
+    # --include=dev: the build needs TypeScript, which is a devDependency.
+    buildCommand: npm ci --include=dev && npm run build -w @krikbuzz/server
+    # Run node directly, not through npm, so SIGTERM reaches our shutdown code.
+    startCommand: node apps/server/dist/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: WEB_ORIGIN
+        value: http://localhost:3000
+    buildFilter:
+      paths:
+        - apps/server/**
+        - package.json
+        - package-lock.json
+        - render.yaml

@@ -1,11 +1,26 @@
 import express from "express";
+import { WebSocketServer } from "ws";   
+import { createServer } from "node:http";
 
 const app = express();
+const server = createServer(app);
+const wss = new WebSocketServer({ server, path: "/ws" });
 
 app.get("/api/health",(_req,res) => {
     res.json({status:"ok"})
 });
 
-app.listen(4000, () =>{
+wss.on("connection", (socket) => {
+    socket.on("error", (err) => console.error("socket error: ",err.message));
+
+    socket.send(JSON.stringify({type:"welcome"}));
+
+    socket.on("message", (data) => {
+    socket.send(JSON.stringify({type:"echo", text:data.toString()}))
+    })
+})
+
+
+server.listen(4000, () =>{
     console.log("Server is running on port 4000")
 })
