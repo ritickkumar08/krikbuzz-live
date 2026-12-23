@@ -5,9 +5,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    # --include=dev: the build needs TypeScript, which is a devDependency.
     buildCommand: npm ci --include=dev && npm run build -w @krikbuzz/server
-    # Run node directly, not through npm, so SIGTERM reaches our shutdown code.
     startCommand: node apps/server/dist/index.js
     healthCheckPath: /api/health
     envVars:
